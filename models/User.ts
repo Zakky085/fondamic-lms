@@ -4,7 +4,9 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password: string;
-  role: "ADMIN" | "GURU" | "MURID" | "WAKAKURI" | "KEPSEK";
+  role: "admin" | "guru" | "siswa" | "kepala-sekolah" | "kurikulum";
+  kelas?: string;
+  mapel?: string;
 }
 
 const UserSchema = new Schema<IUser>(
@@ -14,7 +16,6 @@ const UserSchema = new Schema<IUser>(
       required: true,
       trim: true,
     },
-
     email: {
       type: String,
       required: true,
@@ -22,22 +23,20 @@ const UserSchema = new Schema<IUser>(
       lowercase: true,
       trim: true,
     },
-
     password: {
       type: String,
       required: true,
     },
-
     role: {
       type: String,
-      enum: [
-        "ADMIN",
-        "GURU",
-        "MURID",
-        "WAKAKURI",
-        "KEPSEK",
-      ],
-      default: "MURID",
+      enum: ["admin", "guru", "siswa", "kepala-sekolah", "kurikulum"],
+      default: "siswa",
+    },
+        kelas: {
+      type: String,
+    },
+     mapel: {
+      type: String,
     },
   },
   {
@@ -45,8 +44,6 @@ const UserSchema = new Schema<IUser>(
   }
 );
 
-const User =
-  mongoose.models.User ||
-  mongoose.model<IUser>("User", UserSchema);
+const User = mongoose.models.User || mongoose.model<IUser>("User", UserSchema);
 
 export default User;
