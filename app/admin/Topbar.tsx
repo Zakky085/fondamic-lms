@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { Search, Bell, Grid3x3, LogOut, User } from "lucide-react";
+import { Search, Bell, LogOut } from "lucide-react";
 
 interface SearchResult {
   id: string;
@@ -45,7 +45,6 @@ export default function Topbar() {
   const [showProfile, setShowProfile] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  // Search
   useEffect(() => {
     if (query.trim().length < 2) {
       setResults([]);
@@ -59,7 +58,6 @@ export default function Topbar() {
     return () => clearTimeout(timeout);
   }, [query]);
 
-  // Notifikasi
   useEffect(() => {
     const fetchNotif = async () => {
       const res = await fetch("/api/logs");
@@ -68,7 +66,9 @@ export default function Topbar() {
 
       const lastSeen = localStorage.getItem("notif-last-seen");
       const lastSeenTime = lastSeen ? new Date(lastSeen).getTime() : 0;
-      const unread = logs.filter((l) => new Date(l.createdAt).getTime() > lastSeenTime).length;
+      const unread = logs.filter(
+        (l) => new Date(l.createdAt).getTime() > lastSeenTime,
+      ).length;
       setUnreadCount(unread);
     };
 
@@ -77,7 +77,6 @@ export default function Topbar() {
     return () => clearInterval(interval);
   }, []);
 
-  // Data profil user yang login
   useEffect(() => {
     fetch("/api/auth/session")
       .then((r) => r.json())
@@ -97,15 +96,12 @@ export default function Topbar() {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node))
         setShowDropdown(false);
-      }
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node))
         setShowNotif(false);
-      }
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node))
         setShowProfile(false);
-      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -147,7 +143,9 @@ export default function Topbar() {
         {showDropdown && (
           <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-lg overflow-hidden z-50 max-h-80 overflow-y-auto">
             {results.length === 0 ? (
-              <p className="text-gray-400 text-sm text-center py-4">Tidak ada hasil ditemukan</p>
+              <p className="text-gray-400 text-sm text-center py-4">
+                Tidak ada hasil ditemukan
+              </p>
             ) : (
               results.map((r) => (
                 <button
@@ -155,7 +153,9 @@ export default function Topbar() {
                   onClick={() => handleSelect(r.href)}
                   className="w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-100 last:border-0"
                 >
-                  <p className="text-sm font-medium text-[#1c3d34]">{r.label}</p>
+                  <p className="text-sm font-medium text-[#1c3d34]">
+                    {r.label}
+                  </p>
                   <p className="text-xs text-gray-500">{r.subtitle}</p>
                 </button>
               ))
@@ -178,16 +178,25 @@ export default function Topbar() {
           {showNotif && (
             <div className="absolute top-full right-0 mt-3 w-80 bg-white rounded-xl shadow-lg overflow-hidden z-50 text-left">
               <div className="px-4 py-3 border-b border-gray-100">
-                <p className="font-semibold text-[#1c3d34] text-sm">Notifikasi</p>
+                <p className="font-semibold text-[#1c3d34] text-sm">
+                  Notifikasi
+                </p>
               </div>
               <div className="max-h-72 overflow-y-auto">
                 {notifications.length === 0 ? (
-                  <p className="text-gray-400 text-sm text-center py-6">Belum ada notifikasi</p>
+                  <p className="text-gray-400 text-sm text-center py-6">
+                    Belum ada notifikasi
+                  </p>
                 ) : (
                   notifications.map((n) => (
-                    <div key={n._id} className="px-4 py-3 border-b border-gray-50 last:border-0">
+                    <div
+                      key={n._id}
+                      className="px-4 py-3 border-b border-gray-50 last:border-0"
+                    >
                       <p className="text-sm text-[#1c3d34]">{n.aktivitas}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">{waktuLalu(n.createdAt)}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        {waktuLalu(n.createdAt)}
+                      </p>
                     </div>
                   ))
                 )}
@@ -205,8 +214,6 @@ export default function Topbar() {
           )}
         </div>
 
-        <Grid3x3 size={20} />
-
         <div ref={profileRef} className="relative">
           <button
             onClick={() => setShowProfile(!showProfile)}
@@ -222,8 +229,12 @@ export default function Topbar() {
                   {initial}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[#1c3d34]">{userName || "Pengguna"}</p>
-                  <p className="text-xs text-gray-500">{ROLE_LABEL[userRole] || userRole}</p>
+                  <p className="text-sm font-semibold text-[#1c3d34]">
+                    {userName || "Pengguna"}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {ROLE_LABEL[userRole] || userRole}
+                  </p>
                 </div>
               </div>
               <button

@@ -4,16 +4,7 @@ import { signIn, getSession } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn } from "lucide-react";
-
-
-
-const ROLES = [
-  { label: "Guru", value: "guru" },
-  { label: "Siswa", value: "siswa" },
-  { label: "Super Admin", value: "admin" },
-  { label: "Kepala Sekolah", value: "kepala-sekolah" },
-  { label: "Kurikulum", value: "kurikulum" },
-];
+import ContactAdminModal from "./ContactAdminModal";
 
 const REDIRECT_MAP: Record<string, string> = {
   admin: "/admin",
@@ -23,13 +14,12 @@ const REDIRECT_MAP: Record<string, string> = {
   "kepala-sekolah": "/kepala-sekolah",
 };
 
-
 export default function LoginPage() {
-  const [selectedRole, setSelectedRole] = useState("admin");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,21 +40,14 @@ export default function LoginPage() {
     }
 
     const session = await getSession();
-  const actualRole = session?.user?.role;
-    if (actualRole !== selectedRole) {
-      setError("Role yang dipilih tidak sesuai dengan akun ini");
-      setLoading(false);
-      return;
-    }
+    const role = session?.user?.role;
 
-    router.push(REDIRECT_MAP[actualRole ?? ""] ?? "/login");
+    router.push(REDIRECT_MAP[role ?? ""] ?? "/login");
     router.refresh();
   };
 
   return (
     <div className="min-h-screen flex flex-col">
-     
-
       <div className="flex flex-1 flex-col md:flex-row">
         {/* Panel kiri */}
         <div className="md:w-[52%] bg-[#93ac9c] flex items-center justify-center p-10">
@@ -98,25 +81,8 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="w-full max-w-md">
             <h2 className="text-2xl font-bold text-[#1c3d34]">Masuk ke akun kamu</h2>
             <p className="text-[#4d6b5c] text-sm mt-1 mb-6">
-              Pilih peranmu, lalu masukkan username dan password
+              Masukkan username dan password kamu
             </p>
-
-            <div className="flex flex-wrap gap-2 bg-[#f3f4f2] p-2 rounded-xl mb-6">
-              {ROLES.map((role) => (
-                <button
-                  key={role.value}
-                  type="button"
-                  onClick={() => setSelectedRole(role.value)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                    selectedRole === role.value
-                      ? "bg-[#1c3d34] text-white"
-                      : "bg-white text-gray-700 border border-gray-200"
-                  }`}
-                >
-                  {role.label}
-                </button>
-              ))}
-            </div>
 
             <label className="text-sm font-medium text-[#1c3d34]">Username</label>
             <input
@@ -151,10 +117,18 @@ export default function LoginPage() {
               <p className="text-red-500 text-sm text-center mt-3">{error}</p>
             )}
 
-            <p className="text-center text-sm text-[#1c3d34] mt-4">
+            <button
+              type="button"
+              onClick={() => setShowContactModal(true)}
+              className="w-full text-center text-sm text-[#1c3d34] mt-4 hover:underline"
+            >
               Lupa password? Hubungi admin sekolah
-            </p>
+            </button>
           </form>
+
+          {showContactModal && (
+            <ContactAdminModal onClose={() => setShowContactModal(false)} />
+          )}
         </div>
       </div>
     </div>
