@@ -6,13 +6,18 @@ import { LogOut } from "lucide-react";
 export default function LogoutButton({ collapsed }: { collapsed?: boolean }) {
   return (
     <button
+      type="button"
       onClick={() => signOut({ callbackUrl: "/login" })}
       title={collapsed ? "Log Out" : undefined}
-      className={`flex items-center justify-center gap-2 bg-[#c0392b] hover:bg-[#a83226] text-white font-medium py-2.5 rounded-lg transition ${
-        collapsed ? "px-2" : ""
+      style={{
+        backgroundColor: "var(--danger-soft)",
+        color: "var(--danger)",
+      }}
+      className={`flex items-center justify-center gap-2 font-medium py-2.5 rounded-lg transition cursor-pointer hover:opacity-90 ${
+        collapsed ? "px-2" : "px-4"
       }`}
     >
-      {!collapsed && "Log Out"}
+      {!collapsed && <span>Log Out</span>}
       <LogOut size={16} />
     </button>
   );

@@ -13,20 +13,20 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { nama, jurusan, waliKelas, kapasitas } = await req.json();
+    const { tingkat, jurusan, nomorKelas, waliKelas, kapasitas } = await req.json();
 
-    if (!nama || !jurusan || !waliKelas || !kapasitas) {
+    if (!tingkat || !jurusan || !nomorKelas || !waliKelas || !kapasitas) {
       return NextResponse.json({ error: "Semua field wajib diisi" }, { status: 400 });
     }
 
     await connectDB();
-    const newKelas = await Kelas.create({ nama, jurusan, waliKelas, kapasitas });
+    const newKelas = await Kelas.create({ tingkat, jurusan, nomorKelas, waliKelas, kapasitas });
 
     const session = await getServerSession(authOptions);
     await logActivity(
       session?.user?.name || "Admin",
       session?.user?.role || "admin",
-      `Menambahkan kelas baru: ${nama} ${jurusan}`,
+      `Menambahkan kelas baru: ${tingkat} ${jurusan} ${nomorKelas}`,
       "tambah"
     );
 

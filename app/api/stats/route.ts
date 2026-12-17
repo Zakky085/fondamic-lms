@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import Kelas from "@/models/Kelas";
+import Asesmen from "@/models/Asesmen";
+import Materi from "@/models/Materi";
 
 export async function GET() {
   await connectDB();
@@ -14,6 +16,10 @@ export async function GET() {
 
   const mapelUnik = await User.distinct("mapel", { role: "guru", mapel: { $ne: null } });
 
+  const totalTugas = await Asesmen.countDocuments({ type: "tugas" });
+  const totalMateri = await Materi.countDocuments();
+  const akunNonaktif = await User.countDocuments({ aktif: false });
+
   const totalPengguna = totalSiswa + totalGuru + totalPetugas + totalAdmin;
 
   return NextResponse.json({
@@ -24,5 +30,8 @@ export async function GET() {
     kelasAktif,
     mataPelajaran: mapelUnik.length,
     peranAktif: 5,
+    totalTugas,
+    totalMateri,
+    akunNonaktif,
   });
 }

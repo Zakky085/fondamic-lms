@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 
 interface Kelas {
   _id: string;
-  nama: string;
+  tingkat: string;
   jurusan: string;
+  nomorKelas: string;
   waliKelas: string;
   kapasitas: number;
 }
@@ -15,7 +16,7 @@ interface Guru {
   name: string;
 }
 
-// GANTI daftar ini sesuai 6 jurusan di sekolahmu
+const TINGKAT_LIST = ["10", "11", "12"];
 const JURUSAN_LIST = ["PPLG", "TJKT", "DKV", "MPLB", "PM", "Perhotelan"];
 
 export default function KelolaKelasPage() {
@@ -25,8 +26,9 @@ export default function KelolaKelasPage() {
   const [showModal, setShowModal] = useState(false);
   const [editingKelas, setEditingKelas] = useState<Kelas | null>(null);
   const [form, setForm] = useState({
-    nama: "",
+    tingkat: TINGKAT_LIST[0],
     jurusan: JURUSAN_LIST[0],
+    nomorKelas: "",
     waliKelas: "",
     kapasitas: "",
   });
@@ -34,10 +36,7 @@ export default function KelolaKelasPage() {
 
   const fetchData = async () => {
     setLoading(true);
-    const [kelasRes, guruRes] = await Promise.all([
-      fetch("/api/kelas"),
-      fetch("/api/guru"),
-    ]);
+    const [kelasRes, guruRes] = await Promise.all([fetch("/api/kelas"), fetch("/api/guru")]);
     setKelasList(await kelasRes.json());
     setGuruList(await guruRes.json());
     setLoading(false);
@@ -49,23 +48,19 @@ export default function KelolaKelasPage() {
 
   const openAddModal = () => {
     setEditingKelas(null);
-    setForm({
-      nama: "",
-      jurusan: JURUSAN_LIST[0],
-      waliKelas: "",
-      kapasitas: "",
-    });
+    setForm({ tingkat: TINGKAT_LIST[0], jurusan: JURUSAN_LIST[0], nomorKelas: "", waliKelas: "", kapasitas: "" });
     setError("");
     setShowModal(true);
   };
 
-  const openEditModal = (kelas: Kelas) => {
+    const openEditModal = (kelas: Kelas) => {
     setEditingKelas(kelas);
     setForm({
-      nama: kelas.nama,
-      jurusan: kelas.jurusan,
-      waliKelas: kelas.waliKelas,
-      kapasitas: String(kelas.kapasitas),
+      tingkat: kelas.tingkat || TINGKAT_LIST[0],
+      jurusan: kelas.jurusan || JURUSAN_LIST[0],
+      nomorKelas: kelas.nomorKelas || "",
+      waliKelas: kelas.waliKelas || "",
+      kapasitas: kelas.kapasitas ? String(kelas.kapasitas) : "",
     });
     setError("");
     setShowModal(true);
@@ -105,9 +100,7 @@ export default function KelolaKelasPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-[#1c3d34]">
-          Kelola Kelas & Jurusan
-        </h1>
+        <h1 className="text-2xl font-bold text-[#1c3d34]">Kelola Kelas & Jurusan</h1>
         <button
           onClick={openAddModal}
           className="border border-gray-300 rounded-lg px-4 py-2 font-medium text-[#1c3d34] hover:bg-gray-50"
@@ -134,7 +127,7 @@ export default function KelolaKelasPage() {
               <tr key={kelas._id} className="border-b border-gray-100">
                 <td className="py-3 pr-4">{i + 1}.</td>
                 <td className="py-3 pr-4">
-                  {kelas.nama} {kelas.jurusan}
+                  {kelas.tingkat} {kelas.jurusan} {kelas.nomorKelas}
                 </td>
                 <td className="py-3 pr-4">{kelas.waliKelas}</td>
                 <td className="py-3 pr-4">{kelas.kapasitas}</td>
@@ -172,50 +165,55 @@ export default function KelolaKelasPage() {
               {editingKelas ? "Edit Kelas & Jurusan" : "Tambah Kelas & Jurusan"}
             </h2>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-semibold text-[#1c3d34] block mb-1">Tingkat</label>
+                  <select
+                    value={form.tingkat}
+                    onChange={(e) => setForm({ ...form, tingkat: e.target.value })}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
+                  >
+                    {TINGKAT_LIST.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-semibold text-[#1c3d34] block mb-1">Jurusan</label>
+                  <select
+                    value={form.jurusan}
+                    onChange={(e) => setForm({ ...form, jurusan: e.target.value })}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
+                  >
+                    {JURUSAN_LIST.map((j) => (
+                      <option key={j} value={j}>{j}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div>
                 <label className="text-sm font-semibold text-[#1c3d34] block mb-1">
-                  Nama kelas
+                  Nomor Kelas / Rombel
                 </label>
                 <input
                   type="text"
-                  placeholder="Isi nama...."
-                  value={form.nama}
-                  onChange={(e) => setForm({ ...form, nama: e.target.value })}
+                  placeholder="Contoh: 1, 2, 3"
+                  value={form.nomorKelas}
+                  onChange={(e) => setForm({ ...form, nomorKelas: e.target.value })}
                   required
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1c3d34]/30"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
                 />
               </div>
 
               <div>
-                <label className="text-sm font-semibold text-[#1c3d34] block mb-1">
-                  Jurusan
-                </label>
-                <select
-                  value={form.jurusan}
-                  onChange={(e) =>
-                    setForm({ ...form, jurusan: e.target.value })
-                  }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1c3d34]/30"
-                >
-                  {JURUSAN_LIST.map((j) => (
-                    <option key={j} value={j}>
-                      {j}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold text-[#1c3d34] block mb-1">
-                  Wali Kelas
-                </label>
+                <label className="text-sm font-semibold text-[#1c3d34] block mb-1">Wali Kelas</label>
                 <select
                   value={form.waliKelas}
-                  onChange={(e) =>
-                    setForm({ ...form, waliKelas: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, waliKelas: e.target.value })}
                   required
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1c3d34]/30"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
                 >
                   <option value="">Pilih wali kelas...</option>
                   {guruList.map((guru) => (
@@ -227,24 +225,18 @@ export default function KelolaKelasPage() {
               </div>
 
               <div>
-                <label className="text-sm font-semibold text-[#1c3d34] block mb-1">
-                  Kapasitas
-                </label>
+                <label className="text-sm font-semibold text-[#1c3d34] block mb-1">Kapasitas</label>
                 <input
                   type="number"
                   placeholder="Isi kapasitas..."
                   value={form.kapasitas}
-                  onChange={(e) =>
-                    setForm({ ...form, kapasitas: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, kapasitas: e.target.value })}
                   required
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1c3d34]/30"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
                 />
               </div>
 
-              {error && (
-                <p className="text-red-500 text-sm text-center">{error}</p>
-              )}
+              {error && <p className="text-red-500 text-sm text-center">{error}</p>}
 
               <div className="flex justify-center gap-3 mt-2">
                 <button

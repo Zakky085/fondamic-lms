@@ -15,8 +15,9 @@ interface JadwalItem {
 
 interface Kelas {
   _id: string;
-  nama: string;
+  tingkat: string;
   jurusan: string;
+  nomorKelas: string;
 }
 
 interface Guru {
@@ -242,8 +243,8 @@ export default function KelolaJadwalPage() {
                   >
                     <option value="">Pilih kelas...</option>
                     {kelasList.map((k) => (
-                      <option key={k._id} value={`${k.nama} ${k.jurusan}`}>
-                        {k.nama} {k.jurusan}
+                      <option key={k._id} value={`${k.tingkat} ${k.jurusan} ${k.nomorKelas}`}>
+                        {k.tingkat} {k.jurusan} {k.nomorKelas}
                       </option>
                     ))}
                   </select>

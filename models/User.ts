@@ -7,6 +7,7 @@ export interface IUser extends Document {
   role: "admin" | "guru" | "siswa" | "kepala-sekolah" | "kurikulum";
   kelas?: string;
   mapel?: string;
+  aktif?: boolean;
 }
 
 const UserSchema = new Schema<IUser>(
@@ -32,16 +33,17 @@ const UserSchema = new Schema<IUser>(
       enum: ["admin", "guru", "siswa", "kepala-sekolah", "kurikulum"],
       default: "siswa",
     },
-        kelas: {
+    kelas: {
       type: String,
     },
-     mapel: {
+    mapel: {
       type: String,
+      aktif: { type: Boolean, default: true },
     },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const User = mongoose.models.User || mongoose.model<IUser>("User", UserSchema);

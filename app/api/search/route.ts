@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
     $or: [
       { name: { $regex: q, $options: "i" } },
       { email: { $regex: q, $options: "i" } },
+      { kelas: { $regex: q, $options: "i" } },
     ],
   })
     .select("name email role kelas")

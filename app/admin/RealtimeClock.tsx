@@ -27,9 +27,16 @@ export default function RealtimeClock() {
   });
 
   return (
-    <div className="flex items-center justify-between bg-[#eaf3fb] rounded-xl px-4 py-3 mb-4">
-      <p className="text-[#1c3d34] font-medium">{tanggal}</p>
-      <p className="text-[#1c3d34] font-mono font-semibold">{jam}</p>
+    <div
+      style={{
+        backgroundColor: "var(--card-bg)",
+        borderColor: "var(--border-color)",
+        color: "var(--text-main)",
+      }}
+      className="flex items-center justify-between rounded-xl px-4 py-3 mb-4 border"
+    >
+      <p className="font-medium text-sm">{tanggal}</p>
+      <p className="font-mono font-semibold text-sm">{jam}</p>
     </div>
   );
 }

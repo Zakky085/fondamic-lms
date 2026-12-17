@@ -88,10 +88,16 @@ export default function LogSistemPage() {
 
   const formatWaktu = (iso: string) => {
     const d = new Date(iso);
-    return d.toLocaleTimeString("id-ID", {
+    const tanggal = d.toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+    const jam = d.toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
     });
+    return `${tanggal}, ${jam}`;
   };
 
   return (

@@ -34,14 +34,21 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`bg-[#dcedf9] flex flex-col justify-between p-4 transition-all duration-200 ${
+      style={{
+        backgroundColor: "var(--sidebar-bg)",
+        borderColor: "var(--border-color)",
+      }}
+      className={`border-r flex flex-col justify-between p-4 transition-all duration-200 shrink-0 ${
         collapsed ? "w-20" : "w-64"
       }`}
     >
       <div>
         <button
+          type="button"
           onClick={() => setCollapsed(!collapsed)}
-          className={`mb-6 p-1 hover:bg-[#c9e0f2] rounded-lg transition flex ${
+          aria-label="Toggle Sidebar"
+          style={{ color: "var(--text-main)" }}
+          className={`mb-6 p-2 rounded-lg transition flex items-center hover:opacity-80 cursor-pointer ${
             collapsed ? "justify-center w-full" : ""
           }`}
         >
@@ -68,14 +75,16 @@ export default function Sidebar() {
                 key={item.label}
                 href={item.href}
                 title={collapsed ? item.label : undefined}
+                style={{
+                  backgroundColor: active ? "var(--primary-soft)" : "transparent",
+                  color: active ? "var(--primary)" : "var(--text-muted)",
+                }}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                  active
-                    ? "bg-[#b8d4ea] text-[#1c3d34]"
-                    : "text-[#1c3d34]/80 hover:bg-[#c9e0f2]"
-                } ${collapsed ? "justify-center" : ""}`}
+                  collapsed ? "justify-center" : ""
+                }`}
               >
                 <Icon size={18} className="shrink-0" />
-                {!collapsed && item.label}
+                {!collapsed && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}
